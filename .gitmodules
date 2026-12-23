@@ -1,0 +1,3 @@
+[submodule "tools/gts7xl-port"]
+	path = tools/gts7xl-port
+	url = https://github.com/tarpediem/gts7xl-mainline.git

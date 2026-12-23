@@ -1,0 +1,132 @@
+diff --git a/arch/arm64/boot/dts/qcom/sm8250-samsung-gts7xlwifi.dts b/arch/arm64/boot/dts/qcom/sm8250-samsung-gts7xlwifi.dts
+index e456a52..09ea2fc 100644
+--- a/arch/arm64/boot/dts/qcom/sm8250-samsung-gts7xlwifi.dts
++++ b/arch/arm64/boot/dts/qcom/sm8250-samsung-gts7xlwifi.dts
+@@ -6,11 +6,127 @@
+ #include "sm8250.dtsi"
+ #include "pm8150.dtsi"
+ 
++/* Samsung's fixed firmware carveouts differ from the SM8250 defaults. */
+ / {
+ 	model = "Samsung Galaxy Tab S7+ Wi-Fi";
+ 	compatible = "samsung,gts7xlwifi", "qcom,sm8250";
+ 	chassis-type = "tablet";
+ 
++	reserved-memory {
++		/delete-node/ memory@80700000;
++		/delete-node/ memory@86200000;
++		/delete-node/ memory@86700000;
++		/delete-node/ memory@86800000;
++		/delete-node/ memory@86810000;
++		/delete-node/ memory@8681a000;
++		/delete-node/ memory@86900000;
++		/delete-node/ memory@86e00000;
++		/delete-node/ memory@87300000;
++		/delete-node/ memory@87800000;
++		/delete-node/ memory@88c00000;
++		/delete-node/ memory@8a100000;
++		/delete-node/ memory@8be00000;
++		/delete-node/ memory@8bf00000;
++
++		xbl_aop_mem: memory@80603000 {
++			reg = <0x0 0x80603000 0x0 0x25d000>;
++			no-map;
++		};
++
++		camera_mem: memory@8fd00000 {
++			reg = <0x0 0x8fd00000 0x0 0x500000>;
++			no-map;
++		};
++		wlan_mem: memory@90200000 {
++			reg = <0x0 0x90200000 0x0 0x100000>;
++			no-map;
++		};
++		ipa_fw_mem: memory@90300000 {
++			reg = <0x0 0x90300000 0x0 0x10000>;
++			no-map;
++		};
++		ipa_gsi_mem: memory@90310000 {
++			reg = <0x0 0x90310000 0x0 0xa000>;
++			no-map;
++		};
++		gpu_mem: memory@9031a000 {
++			reg = <0x0 0x9031a000 0x0 0x2000>;
++			no-map;
++		};
++		spss_mem: memory@8d300000 {
++			reg = <0x0 0x8d300000 0x0 0x100000>;
++			no-map;
++		};
++		npu_mem: memory@8d400000 {
++			reg = <0x0 0x8d400000 0x0 0x500000>;
++			no-map;
++		};
++		video_mem: memory@8d900000 {
++			reg = <0x0 0x8d900000 0x0 0x500000>;
++			no-map;
++		};
++		cvp_mem: memory@8de00000 {
++			reg = <0x0 0x8de00000 0x0 0x500000>;
++			no-map;
++		};
++		cdsp_mem: memory@8e300000 {
++			reg = <0x0 0x8e300000 0x0 0x1a00000>;
++			no-map;
++		};
++		slpi_mem: memory@89200000 {
++			reg = <0x0 0x89200000 0x0 0x1500000>;
++			no-map;
++		};
++		adsp_mem: memory@8a700000 {
++			reg = <0x0 0x8a700000 0x0 0x2c00000>;
++			no-map;
++		};
++		cdsp_secure_heap: memory@90400000 {
++			reg = <0x0 0x90400000 0x0 0x600000>;
++			no-map;
++		};
++
++		memory@80880000 {
++			reg = <0x0 0x80880000 0x0 0x14000>;
++			no-map;
++		};
++
++		memory@9c000000 {
++			reg = <0x0 0x9c000000 0x0 0x2300000>;
++		};
++		memory@9e300000 {
++			reg = <0x0 0x9e300000 0x0 0x100000>;
++		};
++		memory@9f000000 {
++			reg = <0x0 0x9f000000 0x0 0x800000>;
++			no-map;
++		};
++		memory@9f800000 {
++			reg = <0x0 0x9f800000 0x0 0x200000>;
++			no-map;
++		};
++
++		ramoops@9fa00000 {
++			compatible = "ramoops";
++			reg = <0x0 0x9fa00000 0x0 0x100000>;
++			record-size = <0x40000>;
++			console-size = <0x40000>;
++			ftrace-size = <0x40000>;
++			pmsg-size = <0x40000>;
++		};
++		memory@a0001000 {
++			reg = <0x0 0xa0001000 0x0 0x1000>;
++			no-map;
++		};
++		memory@b0100000 {
++			reg = <0x0 0xb0100000 0x0 0x100000>;
++			no-map;
++		};
++	};
++};
++
++&removed_mem {
++	reg = <0x0 0x80b00000 0x0 0x7900000>;
+ };
+ 
+ &apps_rsc {
