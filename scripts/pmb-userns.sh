@@ -2,7 +2,8 @@
 # Run pmbootstrap in an unprivileged user namespace with populated chroot mounts.
 set -eu
 cfg="$1"; shift
-work=/home/mimi/work/galaxy-tab-s7plus-nura-userns
+work=$(sed -n 's/^[[:space:]]*work[[:space:]]*=[[:space:]]*//p' "$cfg" | tail -n 1)
+[ -n "$work" ] || { echo "pmb-userns: no work = line in $cfg" >&2; exit 1; }
 channel=edge
 
 mount_setup_chroot() {
