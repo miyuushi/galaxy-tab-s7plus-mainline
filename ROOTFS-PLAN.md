@@ -15,9 +15,9 @@ is integrated (r9 plus `hexagonfs-samsung-gts7xlwifi` r1), live
 accelerometer/magnetometer/compass readings and Plasma rotation are
 verified. A new offline r9 rootfs image includes the audio/sensor
 integrations. Packaging for clean pmbootstrap builds and APK kernel
-updates is documented in `PACKAGING.md`; r12 device/updater APKs were
-built from a clean checkout. The current r9 offline image predates
-that packaging commit.
+updates is documented in `PACKAGING.md`; device r12, clean kernel r32
+and updater r34 APKs plus a reproducible clean r12 rootfs image were
+built from a clean checkout and two-pass install test.
 
 ## Artifacts
 
@@ -25,7 +25,10 @@ that packaging commit.
 | --- | --- |
 | Rootfs image (r6, flashed; raw GPT, 4096-byte sectors) | `~/work/galaxy-tab-s7plus-nura-wifi-rootfs/samsung-gts7xlwifi-rootfs.img` |
 | Rootfs image (r6) size / SHA-256 | 7,356,809,216 bytes (7016 MiB, sparse 3.3G allocated); `465729e37c05235adf8241a2d0c140b4dfafdbbedc29f6b08c2b6418e2cbc3ef` |
-| Current offline rootfs image (r9, audio and sensors; not flashed) | `~/work/galaxy-tab-s7plus-nura-wifi-rootfs/samsung-gts7xlwifi-rootfs-r9.img` |
+| Clean reproducible offline image (r12 device, kernel r32, updater r34; not flashed) | `~/work/galaxy-tab-s7plus-nura-wifi-rootfs/samsung-gts7xlwifi-rootfs-r12.img` |
+| r12 clean image size / SHA-256 | 7,364,149,248 bytes (7023 MiB); `d488b5cb6c572f7345a60b17b7096049070bae195f2342fa7d4f00e07ac40871` |
+| Clean packaging APKs and BOOT shim | `~/work/gts7xl-pack-clean-artifacts/` (`SHA256SUMS`; boot shim `e6be08cd...c1a9`) |
+| Previous offline rootfs image (r9, audio and sensors; not flashed) | `~/work/galaxy-tab-s7plus-nura-wifi-rootfs/samsung-gts7xlwifi-rootfs-r9.img` |
 | r9 image size / SHA-256 | 7,357,857,792 bytes (7017 MiB); `33d128ce2fe8a637a90572abbc7cfb093c4a9658d740fbbe97817c31e389301d` |
 | Previous offline image (r8, superseded; not flashed) | `~/work/galaxy-tab-s7plus-nura-wifi-rootfs/samsung-gts7xlwifi-rootfs-r8.img` |
 | r8 image size / SHA-256 | 7,348,420,608 bytes (7008 MiB); `afdfbeba87c80104e186955a231f39dbabbe54a15d0b722132c1d834c76b251f` |

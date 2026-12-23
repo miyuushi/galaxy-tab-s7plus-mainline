@@ -98,13 +98,23 @@ builder scripts use these UUIDs and require matching `/etc/fstab`:
 
 ```sh
 ROOTFS="$(pmbootstrap config work)/chroot_rootfs_samsung-gts7xlwifi"
+WORK="$(pmbootstrap config work)"
 pmbootstrap chroot -r -- sh -ec '
 cat > /etc/fstab <<EOF
 UUID=94f79a6d-c7d1-4039-90b3-6151b698fd78 / ext4 defaults 0 0
-UUID=170495c7-c514-49d9-898f-8ade45fd060a /boot ext2 defaults 0 0
+UUID=170495c7-c514-49d9-898f-8ade45fd060a /boot ext2 nodev,nosuid,noexec 0 0
 EOF
 mkinitfs
 '
+```
+
+`install --no-image` skips pmbootstrap's normal key/index copy. Populate
+them so future APK updates work on the installed system:
+
+```sh
+mkdir -p "$ROOTFS/etc/apk/keys" "$ROOTFS/var/cache/apk"
+cp -L "$WORK/config_apk_keys/"*.pub "$ROOTFS/etc/apk/keys/"
+cp -L "$WORK/cache_apk_aarch64/APKINDEX."*.tar.gz "$ROOTFS/var/cache/apk/"
 ```
 
 Remove pmbootstrap-only state before creating the image (`in-pmbootstrap`,
@@ -182,21 +192,49 @@ partition readback stayed at
 Logs are under `/tmp/opencode/gts7xl-*`; do not enable writes without
 the owner's explicit partition-write approval.
 
-Offline validation also covered package construction from clean
-checkouts: the local-input helper regenerated the same deterministic
-HexagonFS archive twice (`sha512 cb0d0ca2...c277`); a fresh clone of the
-main port plus its pinned submodule rebuilt the Wi-Fi BOOT shim to the
-known `b5274f42...a430` image; `build-t970-boot.py --update-package`
-changed `pkgrel` 33 → 34 for a new shim and kept it at 34 on an
-identical rerun while pinning `linux-samsung-gts7xl` at
-`7.3.4-r32`.  The UUID patcher changed only the header cmdline fields,
-leaving the boot image ID, kernel/ramdisk/DTB/footer bytes intact.
-Clean package build logs cover device r11/r12, firmware, UCM, HexagonFS,
-hexagonrpcd, limiter and updater r33
-(`/tmp/opencode/gts7xl-packaging-clean/clean-build*.log`); the shared
-kernel source checksum was also verified.  A full QEMU kernel rebuild is
-still done by the normal pmbootstrap cross setup (the original r32 APK
-was built from the same source tree).
+The full two-pass installation was validated in a disposable pmbootstrap
+work directory from a clean pmaports checkout at commit `7fc0e73`,
+with local inputs extracted from the owner's T970 firmware:
+
+- The fast packages (firmware, UCM, HexagonFS, hexagonrpcd, limiter and
+  device r12) built successfully.  The shared kernel was compiled from
+  the clean source with the host ARM64 LLVM toolchain using the exact
+  config/patches (kernel release `7.3.4-r32`) and packaged into
+  `linux-samsung-gts7xl-7.3.4-r32.apk`
+  (`sha256 fa0cae37...20a5`).  `linux-gts7xlwifi` r34 was built from
+  the pass-1 rootfs export (`sha256 3a9c18a3...8718`).
+- Pass 1 (`pmbootstrap install --no-image --sector-size 4096`) installed
+  device r12 with no updater package.  After writing the fixed fstab and
+  running `mkinitfs`, `/boot/boot.img` had SHA-256
+  `7b8fabaafe...d52` and cmdline UUIDs matching the fstab.  The generated
+  Samsung BOOT shim (`e6be08cd...c1a9`) carried the same UUIDs;
+  `--update-package` bumped `linux-gts7xlwifi` 33 → 34 while pinning
+  `_kernelrel=32`.
+- Pass 2 (`pmbootstrap install --no-image --sector-size 4096 --add linux-gts7xlwifi`)
+  built a fresh rootfs containing `device-samsung-gts7xlwifi` r12 and
+  `linux-gts7xlwifi` r34.  Its `/boot/boot.img` was byte-identical to
+  pass 1 (`7b8fabaafe...d52`), the packaged updater's embedded BOOT shim
+  was byte-identical to the pass-1 BOOT (`e6be08cd...c1a9`), and both
+  cmdlines carried the fixed UUIDs.  The rootfs had 21 APK keys, 10
+  cached APKINDEX files, `WRITE_BOOT=no`, and both kernel packages.
+- The 4096-byte-sector GPT rootfs image built by
+  `scripts/build-t970-rootfs-image.sh` is saved at
+  `~/work/galaxy-tab-s7plus-nura-wifi-rootfs/samsung-gts7xlwifi-rootfs-r12.img`
+  (7,364,149,248 bytes, SHA-256
+  `d488b5cb...0871`); `e2fsck` reported `pmOS_boot 431/122880 files,
+  40291/122880 blocks` and `pmOS_root 101734/835584 files,
+  896671/1670912 blocks`; GPT check passed with p1 at LBA 2048 and p2 at
+  124928.  The matching clean APKs and BOOT shim are in
+  `~/work/gts7xl-pack-clean-artifacts/` with `SHA256SUMS`; logs are
+  `/tmp/opencode/gts7xl-pack-clean-*.log`.
+
+Earlier evidence also showed: deterministic HexagonFS archive across two
+extractions (`sha512 cb0d0ca2...c277`); a fresh clone of the main port
+plus its pinned submodule rebuilt the Wi-Fi BOOT shim to
+`b5274f42...a430`; the UUID patcher changed only the header cmdline
+fields (image ID and kernel/ramdisk/DTB/footer unchanged); and the live
+APK dry-run above left BOOT unchanged.  A real BOOT write remains
+unapproved; the normal-boot tablet still has `WRITE_BOOT=no`.
 
 ## Local development
 
