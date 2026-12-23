@@ -191,8 +191,12 @@ changed `pkgrel` 33 → 34 for a new shim and kept it at 34 on an
 identical rerun while pinning `linux-samsung-gts7xl` at
 `7.3.4-r32`.  The UUID patcher changed only the header cmdline fields,
 leaving the boot image ID, kernel/ramdisk/DTB/footer bytes intact.
-The complete clean package build log is
-`/tmp/opencode/gts7xl-packaging-clean/clean-build*.log`.
+Clean package build logs cover device r11/r12, firmware, UCM, HexagonFS,
+hexagonrpcd, limiter and updater r33
+(`/tmp/opencode/gts7xl-packaging-clean/clean-build*.log`); the shared
+kernel source checksum was also verified.  A full QEMU kernel rebuild is
+still done by the normal pmbootstrap cross setup (the original r32 APK
+was built from the same source tree).
 
 ## Local development
 
