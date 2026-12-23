@@ -12,22 +12,29 @@ owner operation and erase existing USERDATA contents.
 
 ## Repositories and reusable tooling
 
-- This work tree holds the port notes, host scripts and a pinned
-  submodule at `tools/gts7xl-port` for
+- Main port repository:
+  <https://github.com/miyuushi/galaxy-tab-s7plus-mainline.git> (branch
+  `main`).  It holds the port notes, host scripts and a pinned submodule
+  at `tools/gts7xl-port` for
   `https://github.com/tarpediem/gts7xl-mainline.git`
-  (commit `d9a5409c8caca775bdefdee37da22a615e05bf81`, GPL-2.0).
-  The former `/tmp/...` and `~/work/...5g-reference` checkouts are not
+  (commit `d9a5409c8caca775bdefdee37da22a615e05bf81`, GPL-2.0).  The
+  former `/tmp/...` and `~/work/...5g-reference` checkouts are not
   build prerequisites.
-- The Nura pmaports changes are on branch `gts7xlwifi` in
-  `~/work/galaxy-tab-s7plus-nura`: the shared `linux-samsung-gts7xl`
+- Nura pmaports fork for this port:
+  <https://github.com/miyuushi/gts7xlwifi-pmaports.git>, branch
+  `gts7xlwifi` (local checkout
+  `~/work/galaxy-tab-s7plus-nura`): the shared `linux-samsung-gts7xl`
   r32 (with 0060 Wi-Fi DTB), device/firmware/UCM/HexagonFS/audio
-  packages, patched `hexagonrpcd`, and `linux-gts7xlwifi` r33.
+  packages, patched `hexagonrpcd`, and `linux-gts7xlwifi`.
 - `tools/libfdt` is a copy of the upstream kernel `scripts/dtc/libfdt`
   sources, not 5G port work.  The submodule's `mkshim.py` consumes it.
 - Clone/check out with submodules before running host tools:
 
   ```sh
-  git clone --recurse-submodules <this repo>
+  git clone --recurse-submodules \
+    https://github.com/miyuushi/galaxy-tab-s7plus-mainline.git
+  git clone -b gts7xlwifi \
+    https://github.com/miyuushi/gts7xlwifi-pmaports.git
   # or in an existing checkout:
   git submodule update --init --recursive
   ```
