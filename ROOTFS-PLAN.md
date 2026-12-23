@@ -5,14 +5,19 @@ and a 4096-byte-sector rootfs disk image have been built and verified.
 RECOVERY-only v1/v2/v3 and v4/v5 test images were flashed; clean v5 uses the
 exact 5G initramfs baseline and booted successfully. The owner approved the
 r6 installation, and USERDATA and BOOT both passed SHA-256 readback.
-Normal power-on still ends in v5 RECOVERY. The installed rootfs boots into
-Plasma Mobile via kexec; the PipeWire backend, UCM alias, SWH limiter and
-exact 5G speaker-protection graph are integrated as device package r8 and
-validated on the live rootfs. The sensor stack is integrated as device
-package r9 plus `hexagonfs-samsung-gts7xlwifi` r1: the live rootfs reports
-accelerometer, magnetometer and compass measurements and
-`iio-sensor-proxy` exposes `HasAccelerometer = true`. A new offline r9
-rootfs image includes both integrations. Normal BOOT remains unresolved.
+After the owner-approved diagnostic BOOT upload, normal power-on boots
+the rootfs: SSH confirmed `androidboot.boot_recovery=0`, ext4 root and
+Plasma Mobile. The kexec path remains available for development. The
+PipeWire backend, UCM alias, SWH limiter and exact 5G speaker-protection
+graph are integrated and validated on the live rootfs, including A2DP
+Bluetooth playback and fallback to protected speakers. The sensor stack
+is integrated (r9 plus `hexagonfs-samsung-gts7xlwifi` r1), live
+accelerometer/magnetometer/compass readings and Plasma rotation are
+verified. A new offline r9 rootfs image includes the audio/sensor
+integrations. Packaging for clean pmbootstrap builds and APK kernel
+updates is documented in `PACKAGING.md`; r12 device/updater APKs were
+built from a clean checkout. The current r9 offline image predates
+that packaging commit.
 
 ## Artifacts
 

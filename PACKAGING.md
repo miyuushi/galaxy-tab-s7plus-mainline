@@ -182,6 +182,18 @@ partition readback stayed at
 Logs are under `/tmp/opencode/gts7xl-*`; do not enable writes without
 the owner's explicit partition-write approval.
 
+Offline validation also covered package construction from clean
+checkouts: the local-input helper regenerated the same deterministic
+HexagonFS archive twice (`sha512 cb0d0ca2...c277`); a fresh clone of the
+main port plus its pinned submodule rebuilt the Wi-Fi BOOT shim to the
+known `b5274f42...a430` image; `build-t970-boot.py --update-package`
+changed `pkgrel` 33 → 34 for a new shim and kept it at 34 on an
+identical rerun while pinning `linux-samsung-gts7xl` at
+`7.3.4-r32`.  The UUID patcher changed only the header cmdline fields,
+leaving the boot image ID, kernel/ramdisk/DTB/footer bytes intact.
+The complete clean package build log is
+`/tmp/opencode/gts7xl-packaging-clean/clean-build*.log`.
+
 ## Local development
 
 The existing rootless development loop remains available and does not
