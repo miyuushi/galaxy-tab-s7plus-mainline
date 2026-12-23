@@ -233,8 +233,32 @@ extractions (`sha512 cb0d0ca2...c277`); a fresh clone of the main port
 plus its pinned submodule rebuilt the Wi-Fi BOOT shim to
 `b5274f42...a430`; the UUID patcher changed only the header cmdline
 fields (image ID and kernel/ramdisk/DTB/footer unchanged); and the live
-APK dry-run above left BOOT unchanged.  A real BOOT write remains
-unapproved; the normal-boot tablet still has `WRITE_BOOT=no`.
+APK dry-run above left BOOT unchanged.
+
+The real APK BOOT write was then tested on the live normal-boot tablet
+with explicit owner approval.  A temporary r34 updater was built from
+the tablet's exact live `/boot` export (blue diagnostic shim plus a
+test-only `loglevel=7` cmdline) and installed; its install-time trigger
+still respected `WRITE_BOOT=no`.  After setting `WRITE_BOOT=yes`, the
+writer logged the patched cmdline, wrote `/dev/sda22`, and verified
+readback:
+
+- before BOOT SHA-256:
+  `4a89aa00c51855d93862918b2dd98e66abd8a689158656f9792c18c7592f805b`
+- after BOOT SHA-256:
+  `d410e408167e8eb82f19f1ba6b50a6cdb4459fae14c42b25bcf7fd8389c9e258`
+  (matches the packaged image)
+- saved backup SHA-256:
+  `4a89aa00c51855d93862918b2dd98e66abd8a689158656f9792c18c7592f805b`
+- RECOVERY before and after:
+  `62e24115f3b8bec33f2ef8cebf77c51609b89fff63cfe2370a39dec62849ff42`
+
+`WRITE_BOOT` was restored to `no`.  After a normal reboot, SSH confirmed
+a new boot ID, `androidboot.boot_recovery=0`, ext4 root,
+`graphical.target` active, the new cmdline (`loglevel=7` and fixed
+UUIDs), installed `linux-gts7xlwifi` r34, and BOOT still `d410...`.
+Evidence: `/tmp/opencode/gts7xl-boot-write*.log` and
+`/tmp/opencode/gts7xl-boot-write-test/`.
 
 ## Local development
 

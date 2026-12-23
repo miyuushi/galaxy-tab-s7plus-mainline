@@ -210,6 +210,12 @@ python3 scripts/build-t970-boot.py \
    `/etc/gts7xlwifi/write-boot.conf` is dry-run (`WRITE_BOOT=no`); enabling
    it writes only BOOT with a verified readback, backs up BOOT to
    `/var/lib/gts7xlwifi/boot-*.img`, and never touches RECOVERY.
+   The enabled path was exercised on the tablet with owner approval on
+   2026-12-23: a live-export test updater wrote BOOT (`4a89...` →
+   expected `d410...`), saved the old image as backup, left RECOVERY
+   (`62e...`) unchanged, restored `WRITE_BOOT=no`, and rebooted normally
+   into graphical Nura. See `PACKAGING.md` and
+   `/tmp/opencode/gts7xl-boot-write-test/`.
 
 ## Remaining blockers and hardware validation
 
